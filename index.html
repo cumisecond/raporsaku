@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>RaporSaku v5 — Rapor Kelas 1–2 SD Kurikulum Merdeka</title>
+<title>RaporSaku v6 — Rapor SD Kelas 1–6 Kurikulum Merdeka (Fase A–C)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -318,7 +318,7 @@
   <div class="top-in">
     <div class="brand">
       <div class="brand-mark">R</div>
-      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v5</span></b><small>Rapor SD · Kurikulum Merdeka · Fase A</small></div>
+      <div><b>RaporSaku <span style="background:var(--amber);color:#fff;font-size:.68rem;padding:.12rem .45rem;border-radius:999px;vertical-align:2px;letter-spacing:.02em">v6</span></b><small>Rapor SD · Kurikulum Merdeka · Kelas 1–6 · Fase A–C</small></div>
     </div>
     <span class="save-dot"><i></i><span id="saveState">Tersimpan otomatis di perangkat ini</span></span>
   </div>
@@ -337,7 +337,7 @@
       <p id="homeSub">Semua pekerjaan rapor kelas Anda ada di sini — dari isi nilai sampai cetak. Data tersimpan otomatis di perangkat ini, tanpa akun, bisa dipakai tanpa internet.</p>
     </div>
     <div id="sampleBanner"></div>
-    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v5.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, atau v4 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
+    <div class="note-box mb"><b>Pakai satu file / satu link yang sama ya — RaporSaku v6.</b><br/><span class="small">Data, foto, dan logo tersimpan mengikuti file/alamat yang dibuka. Kalau Bapak/Ibu membuka salinan lain (misalnya RaporSaku.html, v2, v3, v4, atau v5 di folder yang berbeda), data dan logo bisa tampak hilang — padahal masih ada di file yang pertama dipakai. Tetap pakai file/link yang sama ini untuk semua pekerjaan, dan unduh Backup untuk jaga-jaga.</span></div>
     <div id="backupBanner"></div>
     <div id="dashBoard"></div>
     <div class="grid g2 mt">
@@ -378,9 +378,13 @@
         <div class="field"><label>NIP kepala sekolah</label><input id="sch-principalNip" /></div>
         <div class="field"><label>Nama wali kelas (Anda)</label><input id="sch-teacher" /></div>
         <div class="field"><label>NIP wali kelas</label><input id="sch-teacherNip" /></div>
-        <div class="field"><label>Nama kelas</label><input id="sch-className" placeholder="1B" /></div>
-        <div class="field"><label>Fase</label>
-          <select id="sch-phase"><option value="A">Fase A (Kelas 1–2)</option><option value="B">Fase B (Kelas 3–4)</option><option value="C">Fase C (Kelas 5–6)</option></select></div>
+        <div class="field"><label>Kelas (tingkatan) *</label>
+          <select id="sch-grade"><option value="1">Kelas 1 — Fase A</option><option value="2">Kelas 2 — Fase A</option><option value="3">Kelas 3 — Fase B</option><option value="4">Kelas 4 — Fase B</option><option value="5">Kelas 5 — Fase C</option><option value="6">Kelas 6 — Fase C</option></select>
+          <p class="small muted" style="margin-top:4px">Untuk semua tingkatan SD. Mengganti kelas akan menyesuaikan Fase otomatis dan menawarkan preset mapel &amp; bank TP fase tersebut — data siswa dan nilai yang sudah ada <b>tidak hilang</b>.</p></div>
+        <div class="field"><label>Nama kelas / Rombel</label><input id="sch-className" placeholder="1B, 4A, 6B…" /></div>
+        <div class="field"><label>Fase (otomatis dari kelas)</label>
+          <select id="sch-phase" disabled aria-readonly="true"><option value="A">Fase A (Kelas 1–2)</option><option value="B">Fase B (Kelas 3–4)</option><option value="C">Fase C (Kelas 5–6)</option></select>
+          <p class="small muted" style="margin-top:4px" id="phaseHint">Fase A — Kelas 1–2</p></div>
         <div class="field"><label>Semester</label>
           <select id="sch-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
         <div class="field"><label>Tahun pelajaran</label><input id="sch-year" placeholder="2025/2026" /></div>
@@ -442,10 +446,13 @@
   <!-- MAPEL & TP -->
   <section class="view" id="view-subjects">
     <div class="page-head"><h2>Mapel &amp; Tujuan Pembelajaran</h2><p>Tujuan Pembelajaran (TP) adalah bahan nilai harian (SLM) sekaligus bahan deskripsi otomatis di rapor. Silakan sunting, tambah, atau hapus sesuai ATP sekolah Anda.</p></div>
+    <div class="note-box mb"><b>Bank TP = contoh awal, bukan dokumen resmi.</b><br/><span class="small">Preset mapel &amp; TP per fase di RaporSaku ditulis ringkas sebagai titik awal yang masuk akal untuk Kurikulum Merdeka — <b>bukan</b> TP resmi Kemendikdasmen. Guru <b>wajib menyesuaikan</b> dengan ATP (Alur Tujuan Pembelajaran) dan CP sekolah masing-masing sebelum dipakai menilai. Semua TP bisa disunting, ditambah, atau dihapus.</span></div>
     <div class="row-btns mb">
       <button class="btn btn-teal" id="btnAddSubject">＋ Tambah Mata Pelajaran</button>
-      <span class="chip grey">Preset: Fase A Kelas 1 · Bahasa Inggris &amp; Muatan Lokal bersifat opsional</span>
+      <button class="btn btn-amber" id="btnLoadPreset">Muat Preset Fase Ini</button>
+      <span class="chip grey" id="presetChip">Preset: Fase A · Kelas 1–2</span>
     </div>
+    <p class="small muted mb" id="presetInfo">Fase A (Kelas 1–2): Agama, Pancasila, Bahasa Indonesia, Matematika, Seni Budaya, PJOK, Bahasa Inggris (opsional), Muatan Lokal. Fase B &amp; C (Kelas 3–6) menambah <b>IPAS</b> dan Bahasa Inggris aktif. Semua mapel bisa diaktifkan/dinonaktifkan, dan tersedia Mulok 1–5.</p>
     <div id="subjectList"></div>
     <div id="seniBox" class="mt"></div>
     <div id="relTpBox" class="mt"></div>
@@ -460,7 +467,7 @@
 
   <!-- PELENGKAP -->
   <section class="view" id="view-extra">
-    <div class="page-head"><h2>Ekskul, Absensi &amp; Catatan</h2><p>Tiap siswa: <b>1 ekstrakurikuler wajib + sampai 4 ekstrakurikuler pilihan</b> (masing-masing nama, predikat, dan keterangan), ketidakhadiran (Sakit/Izin/Alpa), catatan wali kelas, dan keputusan naik kelas untuk semester 2. Gaya saran catatan otomatis — saran saja atau saran + peringkat kelas — diatur di bagian atas halaman ini dan di menu Pengaturan.</p></div>
+    <div class="page-head"><h2>Ekskul, Absensi &amp; Catatan</h2><p>Tiap siswa: <b>1 ekstrakurikuler wajib + sampai 4 ekstrakurikuler pilihan</b> (masing-masing nama, predikat, dan keterangan), ketidakhadiran (Sakit/Izin/Alpa), catatan wali kelas, dan keputusan akhir tahun untuk semester 2 — <b>naik ke kelas berikutnya</b> untuk Kelas 1–5, atau <b>lulus / tamat</b> untuk Kelas 6. Gaya saran catatan otomatis — saran saja atau saran + peringkat kelas — diatur di bagian atas halaman ini dan di menu Pengaturan.</p></div>
     <div id="extraList"></div>
   </section>
 
@@ -486,7 +493,7 @@
   <!-- CETAK -->
   <section class="view" id="view-print">
     <div class="page-head"><h2>Cetak Dokumen</h2><p>Pilih dokumen &amp; siswa, periksa pratinjau, lalu ketuk <b>Cetak / Simpan PDF</b> — dialog cetak browser langsung terbuka, <b>tanpa mengunduh file HTML</b>. Di dialog itu pilih printer, atau pilih “Simpan sebagai PDF” untuk mendapatkan PDF asli. Semua dokumen rapor dikunci ke <b>kertas A4 · orientasi Portrait (Tegak) · skala 100% / Pas · margin Bawaan</b> — khusus Leger mendatar (landscape) karena tabelnya lebar.</p></div>
-    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v5).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
+    <div class="note-box mb"><b>Logo &amp; data mengikuti file/link yang sedang dibuka (RaporSaku v6).</b><br/><span class="small">Kalau logo sampul belum berubah, pastikan logo sudah diunggah di menu <b>Sekolah</b> pada file/link yang sama ini — membuka salinan versi lain membuat logo tampak belum terpasang. Sesudah logo diganti, pratinjau di bawah langsung ikut berubah.</span></div>
     <div id="schoolWarnPrint"></div>
     <div class="card mb">
       <div id="printLogoBar" class="mb"></div>
@@ -576,7 +583,7 @@
           <input id="set-docFooter" placeholder="mis. Dokumen ini diterbitkan oleh SDN 01 Sukamaju" />
           <p class="small muted" style="margin-top:4px">Tampil kecil di kiri bawah setiap halaman cetak. Nomor halaman tampil otomatis di kanan bawah.</p></div>
         <div class="switch-row">
-          <div class="txt"><b>Mode tanpa nilai angka</b><span>Fase A boleh rapor tanpa angka — rapor hanya menampilkan predikat &amp; deskripsi capaian.</span></div>
+          <div class="txt"><b>Mode tanpa nilai angka</b><span>Tersedia untuk semua fase (A, B, dan C) bila sekolah memilihnya — rapor hanya menampilkan predikat &amp; deskripsi capaian tanpa angka.</span></div>
           <button class="tgl" id="tglNoScore" aria-label="Mode tanpa nilai angka"><i></i></button>
         </div>
         <div class="field mt"><label>Ukuran kertas cetak</label>
@@ -613,7 +620,7 @@
   </section>
 
   <footer class="foot">
-    RaporSaku v5 — alat bantu gratis untuk wali kelas SD. Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.
+    RaporSaku v6 — alat bantu gratis untuk wali kelas SD Kelas 1–6 (Fase A, B, dan C). Bukan aplikasi resmi Kemendikdasmen; rapor resmi tetap mengikuti e-Rapor/Dapodik dan arahan dinas setempat. Bank TP yang tersedia adalah contoh awal yang wajib disesuaikan guru dengan ATP sekolah masing-masing. Data siswa tersimpan hanya di perangkat Anda, mengikuti file/link yang dibuka — pakai selalu satu file/link yang sama.
   </footer>
 </main>
 </div>
@@ -739,7 +746,7 @@
   <div class="modal" style="max-width:520px">
     <h3>Dialog cetak tidak muncul?</h3>
     <p class="hint">Aplikasi ini sedang dibuka di dalam jendela pratinjau, dan sebagian pratinjau memblokir dialog cetak. Dokumennya sudah disiapkan di Pratinjau di bawah — lakukan salah satu cara ini:</p>
-    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v5 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">1</span><div><b>Buka file / link aplikasi ini langsung di browser</b><div class="small muted">Buka file RaporSaku v6 yang sama (atau link aplikasinya) langsung di Chrome/Edge — bukan di dalam pratinjau — lalu ketuk tombol <b>Cetak / Simpan PDF</b> lagi. Data &amp; logo ikut karena tersimpan di file/link yang sama.</div></div></div>
     <div class="checkline"><span class="ic done">2</span><div><b>Atau pakai opsi cadangan HTML</b><div class="small muted">Ketuk “Unduh file cetak (.html) — buka lalu Ctrl+P untuk jadi PDF”, buka file .html itu di browser (jangan diganti namanya menjadi .pdf), lalu tekan Ctrl+P dan pilih printer / Simpan sebagai PDF.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Pengaturan di dialog cetak</b><div class="small muted">Pilih kertas <b>A4</b>, orientasi <b>Portrait (Tegak)</b>, skala <b>100% / Pas (Fit)</b>, dan margin <b>Bawaan (Default)</b>. Semua dokumen rapor memang disiapkan untuk A4 portrait. Satu-satunya pengecualian: <b>Leger</b> pilih orientasi <b>Landscape (Mendatar)</b>, kecuali Anda memakai tombol “Leger Portrait (tabel diperkecil)”.</div></div></div>
     <div class="row-btns mt">
@@ -757,7 +764,7 @@
     <div class="checkline"><span class="ic done">2</span><div><b>Input Nilai per mapel</b><div class="small muted">Isi Sumatif TP per tujuan pembelajaran, Sumatif Lingkup Materi/STS, dan SAS. Nilai akhir dihitung otomatis dari bobot sekolah Anda; capaian tertinggi &amp; terendah anak muncul sendiri dan menjadi bahan deskripsi rapor.</div></div></div>
     <div class="checkline"><span class="ic done">3</span><div><b>Lengkapi Catatan Siswa &amp; Kokurikuler</b><div class="small muted">Ekskul wajib + pilihan, absensi Sakit/Izin/Alpa, catatan wali kelas (ada saran otomatis), keterangan naik kelas di semester 2, nilai 8 Dimensi Profil Lulusan, dan projek kokurikuler (skenario, penilaian, catatan proses).</div></div></div>
     <div class="checkline"><span class="ic done">4</span><div><b>Periksa Output</b><div class="small muted">Lihat leger &amp; peringkat, grafik capaian, lalu cetak: rapor semester, rapor STS, piagam, buku induk — atau <b>Cetak Paket Lengkap</b> sekali klik dari sampul sampai rapor, satu siswa atau satu kelas.</div></div></div>
-    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v5 yang sama.</div></div></div>
+    <div class="checkline"><span class="ic done">5</span><div><b>Backup berkala</b><div class="small muted">Data hanya tinggal di perangkat ini. Unduh backup dari menu Data &amp; Backup — terutama sesudah impor besar dan sebelum ganti HP — dan selalu pakai satu file/link RaporSaku v6 yang sama.</div></div></div>
     <div class="row-btns mt"><button class="btn btn-teal" data-close>Mulai Bekerja</button></div>
   </div>
 </div>
@@ -790,105 +797,126 @@ function num(v){ var n = parseFloat(v); return isNaN(n) ? null : n; }
 function fmt(n){ if(n==null || isNaN(n)) return '–'; var r = Math.round(n*10)/10; return (r % 1 === 0) ? String(Math.round(r)) : String(r).replace('.', ','); }
 function initials(name){ return name.split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase(); }
 
-function defaultSubjects(){
-  function S(name, group, tps, optional){ return { id: uid(), name:name, group:group, optional:!!optional, active: !optional, tps: tps.map(function(t,i){ return { id: uid(), code:'TP '+(i+1), text:t }; }) }; }
+function phaseForGrade(g){
+  g = parseInt(g,10); if(isNaN(g)) g = 1; g = Math.max(1, Math.min(6, g));
+  return g <= 2 ? 'A' : (g <= 4 ? 'B' : 'C');
+}
+function gradeFromClassName(cn){
+  var m = String(cn||'').match(/([1-6])/); return m ? parseInt(m[1],10) : 1;
+}
+function phaseLabel(ph){
+  return ph==='A' ? 'Fase A (Kelas 1–2)' : ph==='B' ? 'Fase B (Kelas 3–4)' : 'Fase C (Kelas 5–6)';
+}
+function _mkSub(name, group, tps, optional){
+  return { id: uid(), name:name, group:group, optional:!!optional, active: !optional, tps: tps.map(function(tx,i){ return { id: uid(), code:'TP '+(i+1), text:tx }; }) };
+}
+function subjectsForPhase(phase){
+  phase = (phase==='B'||phase==='C') ? phase : 'A';
+  if(phase==='A'){
+    return [
+      _mkSub('Pendidikan Agama dan Budi Pekerti','A',['Mengenal Allah melalui ciptaan-Nya dan menunjukkan perilaku bersyukur dalam keseharian','Mengenal rukun iman dan rukun Islam secara sederhana melalui cerita dan lagu','Mempraktikkan tata cara bersuci (wudu) dan gerakan salat dengan tertib','Mengenal huruf hijaiyah dan melafalkan surah pendek Al-Fatihah dengan lancar','Meneladani akhlak terpuji: jujur, santun, dan suka menolong teman']),
+      _mkSub('Pendidikan Pancasila','A',['Mengenal simbol-simbol Pancasila dan lambang negara Garuda Pancasila','Menyebutkan bunyi sila-sila Pancasila dengan bantuan gambar dan lagu','Menerapkan aturan dan tata tertib di rumah dan di sekolah','Mengenal identitas diri, keluarga, dan lingkungan tempat tinggal','Menunjukkan sikap rukun dan mau bekerja sama dengan teman yang berbeda-beda']),
+      _mkSub('Bahasa Indonesia','A',['Menyimak cerita yang dibacakan guru dan menjawab pertanyaan sederhana tentang isinya','Mengenal huruf, suku kata, dan membaca kata-kata sederhana dengan lafal yang jelas','Menulis huruf, suku kata, dan kata sederhana dengan tulisan yang rapi','Berbicara menyampaikan keinginan dan pengalaman sederhana di depan kelas','Mengenal kosa kata tentang diri sendiri, keluarga, dan lingkungan sekitar']),
+      _mkSub('Matematika','A',['Mengenal dan membilang bilangan cacah sampai dengan 20 secara urut','Membandingkan dua bilangan dan mengenal konsep lebih banyak, lebih sedikit, dan sama banyak','Melakukan penjumlahan dan pengurangan bilangan sampai 20 dalam soal cerita sederhana','Mengenal bangun datar (segitiga, segiempat, lingkaran) dan bangun ruang sederhana di sekitar','Mengukur panjang benda dengan satuan tidak baku (jengkal, langkah, stik) dan membandingkannya']),
+      _mkSub('Seni Budaya','A',['Menggambar bentuk dan garis sederhana dari benda-benda di sekitar','Mengenal warna primer dan mencampur warna untuk membuat karya sederhana','Membuat karya dua dimensi dari bahan alam dan bahan bekas di lingkungan sekitar','Bernyanyi lagu anak dan bergerak mengikuti irama musik sederhana','Mengapresiasi karya sendiri dan karya teman dengan bahasa yang santun']),
+      _mkSub('Pendidikan Jasmani, Olahraga, dan Kesehatan','A',['Melakukan gerak dasar lokomotor: berjalan, berlari, dan melompat dengan seimbang','Melakukan gerak dasar nonlokomotor: membungkuk, memutar, dan mengayun dengan benar','Melakukan gerak manipulatif sederhana: melempar, menangkap, dan menendang bola','Menjaga kebersihan diri: mencuci tangan, menggosok gigi, dan membuang sampah pada tempatnya','Bermain permainan tradisional sederhana dengan mematuhi aturan dan bersikap sportif']),
+      _mkSub('Bahasa Inggris','B',['Menyebutkan sapaan sederhana (greeting) dan perkenalan diri dalam bahasa Inggris','Mengenal nama warna, angka 1–10, dan anggota tubuh dalam bahasa Inggris','Merespons instruksi sederhana di kelas dalam bahasa Inggris'], true),
+      _mkSub('Muatan Lokal','B',['Mengenal bahasa dan budaya daerah tempat tinggal melalui lagu dan cerita','Menyebutkan nama-nama benda di sekitar dalam bahasa daerah'], true)
+    ];
+  }
+  if(phase==='B'){
+    return [
+      _mkSub('Pendidikan Agama dan Budi Pekerti','A',['Memahami makna rukun iman dan menunjukkan perilaku beriman dalam keseharian','Menghafal surah pendek pilihan dan memahami artinya secara sederhana','Mempraktikkan salat fardu, wudu, dan doa sehari-hari dengan tertib','Menceritakan kisah keteladanan nabi dan rasul secara runtut','Menunjukkan akhlak terpuji: jujur, amanah, disiplin, dan peduli sesama']),
+      _mkSub('Pendidikan Pancasila','A',['Mengenal nilai-nilai sila Pancasila dan penerapannya di sekolah dan masyarakat','Memahami aturan dan norma di lingkungan sekolah dan tempat tinggal','Mengenal keragaman budaya, suku, dan agama di Indonesia dan sikap menghargainya','Melakukan musyawarah sederhana dan menghargai pendapat teman','Menunjukkan perilaku gotong royong dan tanggung jawab sebagai warga kelas']),
+      _mkSub('Bahasa Indonesia','A',['Menyimak teks narasi dan informasi, lalu menceritakan kembali isi pokoknya dengan runtut','Membaca lancar teks sederhana dan menemukan ide pokok tiap paragraf','Menulis kalimat dan paragraf sederhana dengan ejaan dan tanda baca yang tepat','Berbicara menyampaikan laporan dan pendapat sederhana di depan kelas','Menggunakan kosakata baru dari teks yang dibaca dalam tulisan dan percakapan']),
+      _mkSub('Matematika','A',['Memahami bilangan cacah sampai 10.000, nilai tempat, dan operasi hitungnya','Melakukan perkalian dan pembagian bilangan cacah dalam soal cerita','Mengenal pecahan sederhana, membandingkan, dan menyederhanakannya','Mengukur panjang, berat, dan waktu dengan satuan baku serta menyelesaikan soal terkait','Mengenal sifat bangun datar dan bangun ruang serta menghitung keliling dan luas sederhana']),
+      _mkSub('IPAS','A',['Mengenal bagian tubuh tumbuhan dan hewan, fungsinya, dan siklus hidupnya','Memahami wujud benda, perubahan energi, dan gaya dalam kehidupan sehari-hari','Mengenal peta, kenampakan alam, dan keragaman sosial budaya daerah tempat tinggal','Memahami kegiatan ekonomi sederhana dan pentingnya menjaga lingkungan','Melakukan pengamatan sederhana dan menyajikan hasilnya dalam tabel atau gambar']),
+      _mkSub('Seni Budaya','A',['Menggambar dengan prinsip ritme dan keseimbangan menggunakan beragam alat dan bahan','Membuat karya dua dan tiga dimensi dari bahan alam dan buatan','Menyanyikan lagu daerah dan lagu nasional dengan teknik vokal sederhana','Melakukan gerak tari tradisional sederhana mengikuti irama','Mengapresiasi karya seni daerah dan menyampaikan pendapat dengan santun']),
+      _mkSub('Pendidikan Jasmani, Olahraga, dan Kesehatan','A',['Melakukan kombinasi gerak lokomotor, nonlokomotor, dan manipulatif dalam permainan sederhana','Melakukan senam lantai dan senam irama sederhana dengan koordinasi yang baik','Menjaga kebugaran jasmani melalui aktivitas fisik yang teratur','Memahami pola hidup bersih dan sehat serta keselamatan di air dan di jalan','Bermain permainan tradisional dan olahraga sederhana dengan sportif dan bekerja sama']),
+      _mkSub('Bahasa Inggris','B',['Memahami dan menggunakan ungkapan sapaan, perkenalan, dan instruksi kelas dalam bahasa Inggris','Menyebutkan nama benda di kelas, anggota keluarga, dan hewan dalam bahasa Inggris','Membaca dan menulis kata serta kalimat sederhana dalam bahasa Inggris','Bertanya dan menjawab pertanyaan sederhana tentang diri dan lingkungan sekitar']),
+      _mkSub('Muatan Lokal','B',['Menggunakan bahasa daerah dalam percakapan dan cerita sederhana','Mengenal kesenian, makanan, dan tradisi daerah tempat tinggal'], true)
+    ];
+  }
   return [
-    S('Pendidikan Agama dan Budi Pekerti','A',[
-      'Mengenal Allah melalui ciptaan-Nya dan menunjukkan perilaku bersyukur dalam keseharian',
-      'Mengenal rukun iman dan rukun Islam secara sederhana melalui cerita dan lagu',
-      'Mempraktikkan tata cara bersuci (wudu) dan gerakan salat dengan tertib',
-      'Mengenal huruf hijaiyah dan melafalkan surah pendek Al-Fatihah dengan lancar',
-      'Meneladani akhlak terpuji: jujur, santun, dan suka menolong teman'
-    ]),
-    S('Pendidikan Pancasila','A',[
-      'Mengenal simbol-simbol Pancasila dan lambang negara Garuda Pancasila',
-      'Menyebutkan bunyi sila-sila Pancasila dengan bantuan gambar dan lagu',
-      'Menerapkan aturan dan tata tertib di rumah dan di sekolah',
-      'Mengenal identitas diri, keluarga, dan lingkungan tempat tinggal',
-      'Menunjukkan sikap rukun dan mau bekerja sama dengan teman yang berbeda-beda'
-    ]),
-    S('Bahasa Indonesia','A',[
-      'Menyimak cerita yang dibacakan guru dan menjawab pertanyaan sederhana tentang isinya',
-      'Mengenal huruf, suku kata, dan membaca kata-kata sederhana dengan lafal yang jelas',
-      'Menulis huruf, suku kata, dan kata sederhana dengan tulisan yang rapi',
-      'Berbicara menyampaikan keinginan dan pengalaman sederhana di depan kelas',
-      'Mengenal kosa kata tentang diri sendiri, keluarga, dan lingkungan sekitar'
-    ]),
-    S('Matematika','A',[
-      'Mengenal dan membilang bilangan cacah sampai dengan 20 secara urut',
-      'Membandingkan dua bilangan dan mengenal konsep lebih banyak, lebih sedikit, dan sama banyak',
-      'Melakukan penjumlahan dan pengurangan bilangan sampai 20 dalam soal cerita sederhana',
-      'Mengenal bangun datar (segitiga, segiempat, lingkaran) dan bangun ruang sederhana di sekitar',
-      'Mengukur panjang benda dengan satuan tidak baku (jengkal, langkah, stik) dan membandingkannya'
-    ]),
-    S('Seni Budaya','A',[
-      'Menggambar bentuk dan garis sederhana dari benda-benda di sekitar',
-      'Mengenal warna primer dan mencampur warna untuk membuat karya sederhana',
-      'Membuat karya dua dimensi dari bahan alam dan bahan bekas di lingkungan sekitar',
-      'Bernyanyi lagu anak dan bergerak mengikuti irama musik sederhana',
-      'Mengapresiasi karya sendiri dan karya teman dengan bahasa yang santun'
-    ]),
-    S('Pendidikan Jasmani, Olahraga, dan Kesehatan','A',[
-      'Melakukan gerak dasar lokomotor: berjalan, berlari, dan melompat dengan seimbang',
-      'Melakukan gerak dasar nonlokomotor: membungkuk, memutar, dan mengayun dengan benar',
-      'Melakukan gerak manipulatif sederhana: melempar, menangkap, dan menendang bola',
-      'Menjaga kebersihan diri: mencuci tangan, menggosok gigi, dan membuang sampah pada tempatnya',
-      'Bermain permainan tradisional sederhana dengan mematuhi aturan dan bersikap sportif'
-    ]),
-    S('Bahasa Inggris','B',[
-      'Menyebutkan sapaan sederhana (greeting) dan perkenalan diri dalam bahasa Inggris',
-      'Mengenal nama warna, angka 1–10, dan anggota tubuh dalam bahasa Inggris',
-      'Merespons instruksi sederhana di kelas dalam bahasa Inggris'
-    ], true),
-    S('Muatan Lokal','B',[
-      'Mengenal bahasa dan budaya daerah tempat tinggal melalui lagu dan cerita',
-      'Menyebutkan nama-nama benda di sekitar dalam bahasa daerah'
-    ], true)
+    _mkSub('Pendidikan Agama dan Budi Pekerti','A',['Memahami ajaran pokok agama dan mengamalkannya dalam perilaku sehari-hari','Menghafal dan memahami surah atau teks kitab suci pilihan sesuai agama masing-masing','Mempraktikkan ibadah wajib dan ibadah sosial dengan tertib dan penuh tanggung jawab','Menganalisis kisah keteladanan tokoh agama dan mengambil hikmahnya','Menunjukkan akhlak mulia: jujur, toleran, dan peduli pada sesama dan lingkungan']),
+    _mkSub('Pendidikan Pancasila','A',['Menganalisis nilai Pancasila sebagai dasar negara dan pandangan hidup bangsa','Memahami hak, kewajiban, dan tanggung jawab sebagai warga negara dan warga sekolah','Mengenal sistem pemerintahan sederhana dan lembaga-lembaga negara','Menunjukkan sikap musyawarah, toleransi, dan persatuan dalam keberagaman','Membuat proyek kewargaan sederhana untuk lingkungan sekolah atau masyarakat']),
+    _mkSub('Bahasa Indonesia','A',['Menyimak dan menganalisis isi teks fiksi dan nonfiksi dari berbagai sumber','Membaca kritis, menemukan gagasan utama dan informasi penting, lalu menyimpulkannya','Menulis teks laporan, narasi, dan persuasi dengan struktur dan kebahasaan yang tepat','Berpidato dan berdiskusi menyampaikan pendapat dengan alasan yang runtut','Menggunakan ejaan, tanda baca, dan kosakata baku secara tepat dalam tulisan']),
+    _mkSub('Matematika','A',['Melakukan operasi hitung bilangan bulat, pecahan, dan desimal dalam pemecahan masalah','Memahami rasio, skala, dan perbandingan sederhana','Menghitung luas dan volume bangun datar dan bangun ruang','Mengumpulkan, menyajikan, dan menafsirkan data dalam tabel dan diagram','Memahami sistem koordinat dan posisi benda pada bidang sederhana']),
+    _mkSub('IPAS','A',['Memahami sistem organ manusia, pubertas, dan cara menjaga kesehatan diri','Memahami ekosistem, rantai makanan, dan upaya pelestarian lingkungan','Memahami sifat cahaya, bunyi, listrik, dan magnet serta pemanfaatannya','Mengenal kerajaan Hindu-Buddha dan Islam serta perjuangan kemerdekaan Indonesia','Memahami letak geografis Indonesia, kegiatan ekonomi, dan pengaruh globalisasi sederhana']),
+    _mkSub('Seni Budaya','A',['Membuat karya seni rupa dua dan tiga dimensi dengan prinsip proporsi dan perspektif sederhana','Memainkan alat musik sederhana dan menyanyikan lagu dengan harmoni sederhana','Melakukan tari kreasi daerah dengan pola lantai sederhana','Mengapresiasi karya seni nusantara dan mancanegara serta membuat pameran kelas sederhana']),
+    _mkSub('Pendidikan Jasmani, Olahraga, dan Kesehatan','A',['Melakukan kombinasi gerak dalam permainan bola besar dan bola kecil sederhana','Melakukan gerak senam lantai lanjutan dan senam irama dengan alat','Memahami konsep kebugaran jasmani dan mengukur tingkat kebugaran diri','Mempraktikkan pola hidup sehat, pencegahan penyakit, dan keselamatan diri','Menunjukkan kerja sama, kepemimpinan, dan sportivitas dalam aktivitas kelompok']),
+    _mkSub('Bahasa Inggris','B',['Memahami teks sederhana tentang kegiatan sehari-hari, hobi, dan lingkungan dalam bahasa Inggris','Menulis kalimat dan paragraf pendek dalam bahasa Inggris dengan struktur sederhana','Berbicara menyampaikan informasi dan bertanya jawab dalam situasi sederhana','Menggunakan kosakata tentang waktu, uang, dan arah dalam percakapan']),
+    _mkSub('Muatan Lokal','B',['Menggunakan bahasa daerah dalam teks dan percakapan yang lebih kompleks','Membuat karya atau laporan sederhana tentang budaya dan kearifan lokal daerah'], true)
   ];
 }
-
-function defaultRelTPs(){
-  function T(list){ return list.map(function(t, i){ return { id: uid(), code:'TP ' + (i+1), text:t }; }); }
+function defaultSubjects(){ return subjectsForPhase((typeof DB!=='undefined' && DB && DB.school && DB.school.phase) ? DB.school.phase : 'A'); }
+function _mkRel(list){ return list.map(function(tx,i){ return { id: uid(), code:'TP '+(i+1), text:tx }; }); }
+function relTPsForPhase(phase){
+  phase = (phase==='B'||phase==='C') ? phase : 'A';
+  if(phase==='A') return {
+    'Islam': _mkRel(['Mengenal Allah melalui ciptaan-Nya dan menunjukkan perilaku bersyukur dalam keseharian','Mengenal rukun iman dan rukun Islam secara sederhana melalui cerita dan lagu','Mempraktikkan tata cara bersuci (wudu) dan gerakan salat dengan tertib','Mengenal huruf hijaiyah dan melafalkan surah pendek Al-Fatihah dengan lancar','Meneladani akhlak terpuji: jujur, santun, dan suka menolong teman']),
+    'Kristen': _mkRel(['Mengenal Allah sebagai Pencipta dan mengucap syukur melalui doa sederhana','Menceritakan kembali kisah Alkitab sederhana tentang kasih Allah','Berdoa dan bernyanyi memuji Tuhan dengan sikap yang baik','Meneladani sikap mengasihi: berbagi, menolong, dan memaafkan teman']),
+    'Katolik': _mkRel(['Mengenal Allah sebagai Bapa yang mengasihi dan mengucap syukur melalui doa sederhana','Menceritakan kembali kisah Kitab Suci sederhana tentang Yesus yang mengasihi anak-anak','Berdoa dengan tanda salib dan sikap doa yang baik','Meneladani sikap mengasihi: berbagi, menolong, dan memaafkan teman']),
+    'Hindu': _mkRel(['Mengenal Ida Sang Hyang Widhi Wasa sebagai Tuhan Yang Maha Esa dan bersyukur atas ciptaan-Nya','Mempraktikkan doa Tri Sandhya secara sederhana dengan sikap yang baik','Mengenal tempat ibadah (pura) dan hari raya keagamaan Hindu secara sederhana','Meneladani sikap Tri Kaya Parisudha: berpikir, berkata, dan berbuat baik']),
+    'Buddha': _mkRel(['Mengenal Sang Buddha dan mengucap syukur dalam doa sederhana','Menceritakan kembali kisah keteladanan Sang Buddha secara sederhana','Mempraktikkan sikap cinta kasih (metta): menyayangi semua makhluk dan tidak menyakiti','Membiasakan perilaku baik: jujur, sabar, dan suka menolong']),
+    'Khonghucu': _mkRel(['Mengenal Tian sebagai Tuhan Yang Maha Esa dan bersyukur atas anugerah-Nya','Mengenal Nabi Kongzi dan ajaran kebajikan secara sederhana','Meneladani sikap bakti kepada orang tua dan hormat kepada guru','Membiasakan perilaku junzi sederhana: jujur, santun, dan suka menolong'])
+  };
+  if(phase==='B') return {
+    'Islam': _mkRel(['Memahami makna rukun iman dan menunjukkan perilaku beriman dalam keseharian','Menghafal surah pendek pilihan dan memahami artinya secara sederhana','Mempraktikkan salat fardu, wudu, dan doa sehari-hari dengan tertib','Menceritakan kisah keteladanan nabi dan rasul secara runtut','Menunjukkan akhlak terpuji: jujur, amanah, disiplin, dan peduli sesama']),
+    'Kristen': _mkRel(['Memahami Allah sebagai Pencipta dan Pemelihara serta bersyukur dalam doa dan pujian','Menceritakan kisah Alkitab dan menjelaskan pesan moralnya','Berdoa pribadi dan bersama dengan sikap hormat dan tekun','Meneladani kasih Kristus: mengasihi, mengampuni, dan melayani sesama']),
+    'Katolik': _mkRel(['Memahami Allah Tritunggal secara sederhana dan bersyukur dalam doa dan Ekaristi','Menceritakan kisah Kitab Suci dan teladan Yesus serta para kudus','Berdoa dengan tata cara Katolik dan mengikuti perayaan dengan sikap baik','Meneladani sikap mengasihi dan melayani sesama dalam keluarga dan sekolah']),
+    'Hindu': _mkRel(['Memahami konsep Ida Sang Hyang Widhi Wasa dan manifestasi-Nya secara sederhana','Mempraktikkan Tri Sandhya dan doa sehari-hari dengan tertib','Mengenal hari raya dan upacara keagamaan Hindu serta maknanya','Menerapkan Tri Kaya Parisudha dan Tri Hita Karana dalam keseharian']),
+    'Buddha': _mkRel(['Memahami Triratna dan ajaran dasar Sang Buddha secara sederhana','Menceritakan kisah Jataka dan menjelaskan nilai kebajikannya','Mempraktikkan meditasi sederhana dan doa dengan sikap tenang','Menerapkan Pancasila Buddhis dan cinta kasih kepada semua makhluk']),
+    'Khonghucu': _mkRel(['Memahami Tian dan ajaran Nabi Kongzi tentang kebajikan','Mengenal kitab suci dan tempat ibadah Khonghucu secara sederhana','Mempraktikkan bakti, hormat, dan tata krama dalam keluarga dan sekolah','Meneladani perilaku junzi: jujur, setia, dan suka menolong'])
+  };
   return {
-    'Islam': T([
-      'Mengenal Allah melalui ciptaan-Nya dan menunjukkan perilaku bersyukur dalam keseharian',
-      'Mengenal rukun iman dan rukun Islam secara sederhana melalui cerita dan lagu',
-      'Mempraktikkan tata cara bersuci (wudu) dan gerakan salat dengan tertib',
-      'Mengenal huruf hijaiyah dan melafalkan surah pendek Al-Fatihah dengan lancar',
-      'Meneladani akhlak terpuji: jujur, santun, dan suka menolong teman'
-    ]),
-    'Kristen': T([
-      'Mengenal Allah sebagai Pencipta dan mengucap syukur melalui doa sederhana',
-      'Menceritakan kembali kisah Alkitab sederhana tentang kasih Allah',
-      'Berdoa dan bernyanyi memuji Tuhan dengan sikap yang baik',
-      'Meneladani sikap mengasihi: berbagi, menolong, dan memaafkan teman'
-    ]),
-    'Katolik': T([
-      'Mengenal Allah sebagai Bapa yang mengasihi dan mengucap syukur melalui doa sederhana',
-      'Menceritakan kembali kisah Kitab Suci sederhana tentang Yesus yang mengasihi anak-anak',
-      'Berdoa dengan tanda salib dan sikap doa yang baik',
-      'Meneladani sikap mengasihi: berbagi, menolong, dan memaafkan teman'
-    ]),
-    'Hindu': T([
-      'Mengenal Ida Sang Hyang Widhi Wasa sebagai Tuhan Yang Maha Esa dan bersyukur atas ciptaan-Nya',
-      'Mempraktikkan doa Tri Sandhya secara sederhana dengan sikap yang baik',
-      'Mengenal tempat ibadah (pura) dan hari raya keagamaan Hindu secara sederhana',
-      'Meneladani sikap Tri Kaya Parisudha: berpikir, berkata, dan berbuat baik'
-    ]),
-    'Buddha': T([
-      'Mengenal Sang Buddha dan mengucap syukur dalam doa sederhana',
-      'Menceritakan kembali kisah keteladanan Sang Buddha secara sederhana',
-      'Mempraktikkan sikap cinta kasih (metta): menyayangi semua makhluk dan tidak menyakiti',
-      'Membiasakan perilaku baik: jujur, sabar, dan suka menolong'
-    ]),
-    'Khonghucu': T([
-      'Mengenal Tian sebagai Tuhan Yang Maha Esa dan bersyukur atas anugerah-Nya',
-      'Mengenal Nabi Kongzi dan ajaran kebajikan secara sederhana',
-      'Meneladani sikap bakti kepada orang tua dan hormat kepada guru',
-      'Membiasakan perilaku junzi sederhana: jujur, santun, dan suka menolong'
-    ])
+    'Islam': _mkRel(['Memahami rukun iman dan Islam serta mengamalkannya dalam perilaku sehari-hari','Menghafal surah pilihan dengan tartil dan memahami kandungan maknanya','Mempraktikkan salat, puasa, dan ibadah sosial dengan tertib dan bertanggung jawab','Menganalisis kisah nabi, sahabat, dan tokoh Islam serta mengambil hikmahnya','Menunjukkan akhlak mulia dan toleransi dalam masyarakat yang beragam']),
+    'Kristen': _mkRel(['Memahami karya Allah dalam Alkitab dan menerapkannya dalam hidup sehari-hari','Menganalisis kisah dan ajaran Alkitab serta menjelaskan relevansinya','Berdoa, membaca Alkitab, dan beribadah dengan tekun dan bertanggung jawab','Meneladani Kristus dalam melayani, mengasihi, dan menjadi berkat bagi sesama']),
+    'Katolik': _mkRel(['Memahami iman Katolik dan sakramen secara sederhana dan mengamalkannya','Menganalisis kisah Kitab Suci dan teladan Yesus serta Gereja perdana','Berdoa dan mengikuti Ekaristi dengan sikap khidmat dan bertanggung jawab','Meneladani sikap melayani dan peduli pada sesama dan lingkungan']),
+    'Hindu': _mkRel(['Memahami ajaran dasar agama Hindu dan menerapkannya dalam keseharian','Mempraktikkan doa dan upacara keagamaan dengan pemahaman makna sederhana','Mengenal sejarah dan hari raya Hindu serta nilai yang terkandung di dalamnya','Menerapkan Tri Hita Karana untuk harmoni dengan Tuhan, sesama, dan alam']),
+    'Buddha': _mkRel(['Memahami Empat Kebenaran Mulia dan Jalan Mulia Berunsur Delapan secara sederhana','Menganalisis kisah keteladanan Sang Buddha dan bodhisattva','Mempraktikkan meditasi dan perilaku bajik secara konsisten','Menerapkan cinta kasih, welas asih, dan keseimbangan batin dalam keseharian']),
+    'Khonghucu': _mkRel(['Memahami ajaran Khonghucu tentang Tian, kebajikan, dan kesusilaan','Mengenal sejarah Nabi Kongzi dan kitab suci Khonghucu','Mempraktikkan bakti, kesetiaan, dan tata krama dalam masyarakat','Meneladani junzi yang berintegritas dan berkontribusi bagi lingkungan'])
   };
 }
+function defaultRelTPs(){ return relTPsForPhase((typeof DB!=='undefined' && DB && DB.school && DB.school.phase) ? DB.school.phase : 'A'); }
+function promotionInfo(){
+  var g = (DB && DB.school) ? (parseInt(DB.school.grade,10) || gradeFromClassName(DB.school.className)) : 1;
+  var isFinal = g >= 6;
+  return { grade:g, isFinal:isFinal, naikLabel: isFinal ? 'Lulus / Tamat' : 'Naik Kelas', tinggalLabel: isFinal ? 'Tidak Lulus' : 'Tinggal Kelas',
+    naikText: isFinal ? 'LULUS / TAMAT dari Sekolah Dasar' : ('NAIK ke Kelas ' + (g+1)), tinggalText: isFinal ? 'BELUM LULUS — mengulang di Kelas 6' : ('TINGGAL di Kelas ' + g) };
+}
+function loadPhasePreset(phase, silent){
+  phase = (phase==='B'||phase==='C') ? phase : 'A';
+  var oldByName = {};
+  (DB.subjects||[]).forEach(function(s){ oldByName[String(s.name||'').trim().toLowerCase()] = s; });
+  var fresh = subjectsForPhase(phase);
+  fresh.forEach(function(ns){
+    var old = oldByName[String(ns.name||'').trim().toLowerCase()];
+    if(old){
+      ns.id = old.id;
+      ns.tps.forEach(function(tp, i){ if(old.tps && old.tps[i]) tp.id = old.tps[i].id; });
+      /* pertahankan pilihan aktif/nonaktif guru untuk mapel yang sama bila pernah diubah manual? pakai preset sebagai dasar, kecuali Mulok */
+      if(old.optional && !old.active && ns.optional) ns.active = false;
+    }
+  });
+  DB.subjects = fresh;
+  /* Mulok 2-5 sebagai opsional nonaktif */
+  [2,3,4,5].forEach(function(n){
+    var nm = 'Muatan Lokal ' + n;
+    if(!DB.subjects.some(function(s){ return s.name === nm; })) DB.subjects.push({ id: uid(), name: nm, group:'B', optional:true, active:false, tps:[{ id: uid(), code:'TP 1', text:'' }] });
+  });
+  var oldRel = DB.relTPs || {};
+  var newRel = relTPsForPhase(phase);
+  Object.keys(newRel).forEach(function(r){
+    var oldList = oldRel[r] || [];
+    newRel[r].forEach(function(tp, i){ if(oldList[i]) tp.id = oldList[i].id; });
+  });
+  DB.relTPs = newRel;
+  if(DB.school) DB.school.phase = phase;
+  save();
+  if(!silent) toast('Preset ' + phaseLabel(phase) + ' dimuat ✓ Data siswa & nilai pada mapel yang sama tetap tersimpan (mengikuti posisi TP). Sesuaikan TP dengan ATP sekolah Anda.');
+}
+
 function isAgamaSubj(s){ return !!s && /agama/i.test(s.name || ''); }
 function tpsFor(subj, st){
   if(isAgamaSubj(subj) && st && DB.relTPs && DB.relTPs[st.religion] && DB.relTPs[st.religion].length) return DB.relTPs[st.religion];
@@ -950,7 +978,7 @@ function defaultDB(){
     meta: { lastBackup:0, needBackup:false, snoozeUntil:0 },
     school: { name:'SDN Contoh 01 Sukamaju', npsn:'', nss:'', address:'Jl. Pendidikan No. 1', village:'Sukamaju', district:'Sukajaya', city:'Kota Sukamaju', province:'', zip:'', email:'', phone:'',
       principal:'Bambang Sutrisno, S.Pd., M.Pd.', principalNip:'', teacher:'Ani Rahayu, S.Pd.', teacherNip:'',
-      className:'1B', phase:'A', semester:1, year:'2025/2026', placeDate:'Sukamaju, 19 Desember 2025',
+      className:'1B', grade:1, phase:'A', semester:1, year:'2025/2026', placeDate:'Sukamaju, 19 Desember 2025',
       logo:'', sigPrincipal:'', sigTeacher:'' },
     settings: { kktp:70, wSLM:25, wSTS:25, wSAS:50, noScore:false, paper:'A4', noteStyle:'saran', descLead:'', parentDisplay:'keduanya', docFooter:'', seniBranch:'Musik' },
     subjects: subs,
@@ -983,6 +1011,11 @@ function migrateDB(){
   if(DB.settings.docFooter===undefined) DB.settings.docFooter = '';
   if(!DB.settings.seniBranch) DB.settings.seniBranch = 'Musik';
   if(DB.school.nss===undefined) DB.school.nss = '';
+  /* Migrasi aman data lama Kelas 1 (v5): turunkan grade dari className bila belum ada, fase selalu otomatis dari grade */
+  if(DB.school.grade==null || isNaN(parseInt(DB.school.grade,10))){ DB.school.grade = gradeFromClassName(DB.school.className); }
+  DB.school.grade = Math.max(1, Math.min(6, parseInt(DB.school.grade,10)||1));
+  DB.school.phase = phaseForGrade(DB.school.grade);
+  if(!DB.school.className) DB.school.className = String(DB.school.grade) + 'B';
   if(!DB.relTPs) DB.relTPs = defaultRelTPs();
   ['Islam','Kristen','Katolik','Hindu','Buddha','Khonghucu'].forEach(function(r){ if(!DB.relTPs[r]) DB.relTPs[r] = defaultRelTPs()[r]; });
   if(!DB.projek) DB.projek = [];
@@ -1333,14 +1366,49 @@ function renderBackupHome(){
 }
 
 /* ---------- Profil sekolah ---------- */
-var SCH_FIELDS = ['name','npsn','nss','address','village','district','city','province','zip','email','phone','principal','principalNip','teacher','teacherNip','className','phase','semester','year','placeDate'];
+var SCH_FIELDS = ['name','npsn','nss','address','village','district','city','province','zip','email','phone','principal','principalNip','teacher','teacherNip','className','semester','year','placeDate'];
+function syncSchoolGradeUI(){
+  var gEl = document.getElementById('sch-grade'); if(gEl) gEl.value = String(DB.school.grade || gradeFromClassName(DB.school.className));
+  var pEl = document.getElementById('sch-phase'); if(pEl) pEl.value = DB.school.phase;
+  var hint = document.getElementById('phaseHint'); if(hint) hint.textContent = phaseLabel(DB.school.phase) + ' — otomatis dari Kelas ' + DB.school.grade + '. Sampul & rapor akan menampilkan Kelas ' + DB.school.className + ' · ' + phaseLabel(DB.school.phase) + '.';
+  var chip = document.getElementById('presetChip'); if(chip) chip.textContent = 'Preset: ' + phaseLabel(DB.school.phase) + ' · Kelas ' + DB.school.grade;
+  var cnEl = document.getElementById('sch-className'); if(cnEl && cnEl.value !== DB.school.className) cnEl.value = DB.school.className;
+}
+function applyGradeChange(newGrade, askPreset){
+  var oldPhase = DB.school.phase;
+  var g = Math.max(1, Math.min(6, parseInt(newGrade,10)||1));
+  DB.school.grade = g;
+  DB.school.phase = phaseForGrade(g);
+  /* sinkronkan angka depan nama kelas/rombel: 1B -> 4B */
+  var cn = String(DB.school.className||'').trim();
+  if(/^[1-6]/.test(cn)) DB.school.className = String(g) + cn.slice(1);
+  else DB.school.className = String(g) + (cn ? cn : 'A');
+  DB.sample = false; save(); syncSchoolGradeUI();
+  var cnEl2 = document.getElementById('sch-className'); if(cnEl2) cnEl2.value = DB.school.className;
+  if(askPreset && DB.school.phase !== oldPhase){
+    var ph = DB.school.phase;
+    confirmDo('Ganti ke ' + phaseLabel(ph) + ' — muat preset mapel & TP-nya?', 'Kelas sekarang Kelas ' + g + ' (' + phaseLabel(ph) + '). Muat preset mapel & bank TP contoh untuk fase ini? Data siswa TIDAK hilang. Nilai pada mapel yang namanya sama dipertahankan mengikuti posisi TP (TP 1 tetap TP 1, dst.). Mapel baru khas fase ini — misalnya ' + (ph!=='A' ? 'IPAS' : 'mapel dasar Fase A') + ' — akan muncul. Semua TP adalah contoh awal, wajib disesuaikan dengan ATP sekolah Anda. Bila memilih Batal, mapel lama tetap dipakai dan Anda bisa memuat preset kapan saja lewat tombol “Muat Preset Fase Ini” di menu Mapel & TP.', function(){
+      loadPhasePreset(ph); syncSchoolGradeUI(); renderAll(); toast('Sekarang Kelas ' + g + ' · ' + phaseLabel(ph) + ' dengan preset fase tersebut ✓');
+    });
+    /* bila batal, kelas/fase tetap berubah, hanya preset tidak dimuat */
+    setTimeout(function(){ renderAll(); }, 50);
+  } else {
+    renderAll();
+    if(DB.school.phase !== oldPhase) toast('Kelas diubah ke Kelas ' + g + ' · ' + phaseLabel(DB.school.phase) + ' ✓');
+  }
+}
 function bindSchool(){
   SCH_FIELDS.forEach(function(f){
     var el = document.getElementById('sch-' + f); if(!el) return;
     el.value = DB.school[f];
-    el.addEventListener('input', function(){ DB.school[f] = f==='semester' ? parseInt(el.value,10) : el.value; DB.sample = false; save(); });
+    el.addEventListener('input', function(){ DB.school[f] = f==='semester' ? parseInt(el.value,10) : el.value; if(f==='className'){ var gg = gradeFromClassName(el.value); if(String(gg)!==String(DB.school.grade)){ DB.school.grade = gg; DB.school.phase = phaseForGrade(gg); syncSchoolGradeUI(); } } DB.sample = false; save(); });
     el.addEventListener('change', function(){ DB.school[f] = f==='semester' ? parseInt(el.value,10) : el.value; save(); renderAll(); });
   });
+  var gEl = document.getElementById('sch-grade');
+  if(gEl && !gEl._bound){ gEl._bound = true; gEl.value = String(DB.school.grade||1);
+    gEl.addEventListener('change', function(){ applyGradeChange(gEl.value, true); });
+  }
+  syncSchoolGradeUI();
 }
 
 /* ---------- Siswa ---------- */
@@ -1565,9 +1633,10 @@ function renderExtra(){
       '<h3 style="font-size:.95rem;margin:16px 0 8px">Catatan wali kelas</h3>' +
       '<textarea rows="3" data-note="' + st.id + '" placeholder="Catatan perkembangan untuk orang tua…">' + esc(st.note||'') + '</textarea>' +
       '<div class="row-btns mt"><button class="btn btn-amber btn-sm" data-note-auto="' + st.id + '">Buatkan saran otomatis</button></div>' +
-      (isSem2 ? '<h3 style="font-size:.95rem;margin:16px 0 8px">Keputusan akhir tahun</h3>' +
-        '<div class="seg" style="max-width:420px"><button data-promo="' + st.id + ':naik" class="' + (st.promotion==='naik'?'on':'') + '">Naik Kelas</button>' +
-        '<button data-promo="' + st.id + ':tinggal" class="' + (st.promotion==='tinggal'?'on':'') + '">Tinggal Kelas</button></div>' : '') +
+      (isSem2 ? '<h3 style="font-size:.95rem;margin:16px 0 8px">Keputusan akhir tahun — ' + esc(promotionInfo().isFinal ? 'Kelas 6: kelulusan' : 'Kenaikan kelas') + '</h3>' +
+        '<div class="seg" style="max-width:460px"><button data-promo="' + st.id + ':naik" class="' + (st.promotion==='naik'?'on':'') + '">' + esc(promotionInfo().naikLabel) + '</button>' +
+        '<button data-promo="' + st.id + ':tinggal" class="' + (st.promotion==='tinggal'?'on':'') + '">' + esc(promotionInfo().tinggalLabel) + '</button></div>' +
+        '<p class="small muted" style="margin-top:6px">' + (promotionInfo().isFinal ? 'Kelas 6 adalah kelas akhir SD: pilihan “naik” tercetak sebagai LULUS / TAMAT, pilihan kedua sebagai BELUM LULUS.' : 'Pilihan ini tercetak di rapor semester 2 sebagai NAIK ke Kelas ' + (promotionInfo().grade + 1) + ' atau TINGGAL di Kelas ' + promotionInfo().grade + '.') + '</p>' : '') +
       '</div></details>';
   }).join('');
   wrap.querySelectorAll('[data-notestyle]').forEach(function(b){ b.addEventListener('click', function(){
@@ -1741,9 +1810,9 @@ function raporSheet(st){
   }).join('') : '<tr><td colspan="4" style="text-align:center">Tidak mengikuti ekstrakurikuler semester ini</td></tr>';
   var promo = '';
   if(s.semester === 2){
-    var next = 'Kelas ' + (parseInt(s.className,10) + 1 || 2);
+    var pi = promotionInfo();
     promo = '<p style="margin-top:12px">Berdasarkan pencapaian kompetensi peserta didik, yang bersangkutan dinyatakan: <b>' +
-      (st.promotion === 'naik' ? 'NAIK ke ' + next : st.promotion === 'tinggal' ? 'TINGGAL di kelas ' + s.className : '— (keputusan belum diisi)') + '</b>.</p>';
+      (st.promotion === 'naik' ? pi.naikText : st.promotion === 'tinggal' ? pi.tinggalText : '— (keputusan belum diisi)') + '</b>.</p>';
   }
   return '<div class="sheet">' + kopHTML() +
     '<div class="sheet-title">Laporan Hasil Belajar</div><div class="sheet-sub">(Rapor Peserta Didik Sekolah Dasar)</div>' +
@@ -2144,6 +2213,11 @@ function init(){
     save(); closeModals(); renderStudents(); toast(lines.length + ' siswa ditambahkan ✓ Lengkapi NIS/NISN lewat tombol Sunting.');
   });
   document.getElementById('btnAddSubject').addEventListener('click', function(){ openSubjectModal(null); });
+  var lpBtn = document.getElementById('btnLoadPreset');
+  if(lpBtn) lpBtn.addEventListener('click', function(){
+    var ph = DB.school.phase;
+    confirmDo('Muat preset ' + phaseLabel(ph) + '?', 'Mapel & bank TP akan diganti dengan contoh preset ' + phaseLabel(ph) + ' (termasuk IPAS untuk Fase B/C). Data siswa TIDAK hilang; nilai pada mapel yang namanya sama dipertahankan mengikuti posisi TP. TP hasil suntingan manual pada mapel yang sama akan diganti teks preset — sesuaikan lagi dengan ATP sekolah Anda sesudahnya bila perlu.', function(){ loadPhasePreset(ph); renderSubjects(); toast('Preset ' + phaseLabel(ph) + ' dimuat ✓'); });
+  });
   document.getElementById('mbSave').addEventListener('click', function(){
     var id = document.getElementById('mb-id').value; var name = document.getElementById('mb-name').value.trim();
     if(!name){ toast('Nama mapel wajib diisi ya.'); return; }
@@ -2486,7 +2560,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script>
 'use strict';
-/* ================= RaporSaku v5 — dashboard bento, identitas 3 halaman, projek, paket cetak, kemudahan ================= */
+/* ================= RaporSaku v6 — dashboard bento, identitas 3 halaman, projek, paket cetak, kemudahan ================= */
 
 /* ---------- Urungkan (undo) perubahan terakhir ---------- */
 var _saveOrig = save;
@@ -2640,7 +2714,7 @@ renderHome = function(){
     dpItem('Ekstrakurikuler', pctEx, 'data-dash-view="extra"') +
     dpItem('Catatan Guru', pctNote, 'data-dash-view="extra"') +
     dpItem('Absensi', pctAbs, 'data-dash-view="extra"') +
-    (isSem2 ? dpItem('Ket. Naik / Tidak Naik', pctPromo, 'data-dash-view="extra"') : dpItem('Ket. Naik / Tidak Naik — semester 2', 0, 'data-dash-view="extra"', true)) +
+    (isSem2 ? dpItem(promotionInfo().isFinal ? 'Ket. Lulus / Tidak Lulus (Kelas 6)' : 'Ket. Naik / Tidak Naik', pctPromo, 'data-dash-view="extra"') : dpItem((promotionInfo().isFinal ? 'Ket. Lulus / Tidak Lulus' : 'Ket. Naik / Tidak Naik') + ' — semester 2', 0, 'data-dash-view="extra"', true)) +
     '</div></div>';
   var output =
     '<div class="dpanel dp-amber"><div class="dp-head">OUTPUT</div><div class="dp-body">' +
@@ -2703,6 +2777,12 @@ var relTpRel = 'Islam';
 var _renderSubjectsOrig = renderSubjects;
 renderSubjects = function(){
   _renderSubjectsOrig();
+  if(typeof syncSchoolGradeUI==='function') syncSchoolGradeUI();
+  var pi = document.getElementById('presetInfo');
+  if(pi){
+    if(DB.school.phase==='A') pi.innerHTML = 'Saat ini <b>' + phaseLabel('A') + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, Seni Budaya, PJOK, Bahasa Inggris (opsional), Muatan Lokal. Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5 (Mulok 1 = “Muatan Lokal”, Mulok 2–5 di daftar bawah).';
+    else pi.innerHTML = 'Saat ini <b>' + phaseLabel(DB.school.phase) + ' · Kelas ' + DB.school.grade + '</b>: Agama, Pancasila, Bahasa Indonesia, Matematika, <b>IPAS</b>, Seni Budaya, PJOK, Bahasa Inggris, Muatan Lokal. IPAS hanya ada di Fase B &amp; C (Kelas 3–6). Semua mapel bisa diaktifkan/dinonaktifkan, tersedia Mulok 1–5.';
+  }
   var sb = document.getElementById('seniBox');
   if(sb){
     sb.innerHTML = '<div class="card"><h3 style="margin-bottom:6px">Cabang Seni Budaya yang diajarkan</h3>' +
